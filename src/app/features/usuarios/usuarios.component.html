@@ -120,19 +120,32 @@
             <option value="admin">Administrador</option>
           </select></label
         >
-        @if (formulario.rol === 'estudiante') {
+        @if (formulario.rol === 'estudiante' || formulario.rol === 'profesor') {
           <label
             >Aula
             <select name="aulaId" [(ngModel)]="formulario.aulaId" [disabled]="cargandoAulas()">
               <option [ngValue]="null">Sin asignar</option>
               @for (aula of aulas(); track aula.id) {
-                <option [ngValue]="aula.id">{{ aula.nombre }} · {{ aula.nivel }}</option>
+                <option
+                  [ngValue]="aula.id"
+                  [disabled]="formulario.rol === 'profesor' && aulaTieneOtroTutor(aula)"
+                >
+                  {{ aula.nombre }} · {{ aula.nivel }}
+                  @if (formulario.rol === 'profesor' && aulaTieneOtroTutor(aula)) {
+                    (asignada a otro docente)
+                  }
+                </option>
               }
             </select>
             @if (cargandoAulas()) {
               <small>Cargando aulas...</small>
             } @else if (!aulas().length) {
               <small>No hay aulas creadas. Puedes crear una desde el menú Aulas.</small>
+            } @else if (formulario.rol === 'profesor') {
+              <small
+                >Cada docente solo puede tener un aula; las aulas con otro tutor están
+                deshabilitadas.</small
+              >
             }
           </label>
         }

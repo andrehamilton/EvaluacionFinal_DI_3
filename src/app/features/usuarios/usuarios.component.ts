@@ -88,7 +88,7 @@ export class UsuariosComponent {
   editar(u: Usuario) {
     this.seleccionado.set(u);
     this.errorFormulario.set('');
-    this.asignacionAulaCargada.set(u.rol !== 'estudiante');
+    this.asignacionAulaCargada.set(!['estudiante', 'profesor'].includes(u.rol));
     this.formulario = {
       nombre: u.nombre,
       email: u.email,
@@ -97,7 +97,7 @@ export class UsuariosComponent {
       activo: u.activo !== false,
       aulaId: null,
     };
-    if (u.rol === 'estudiante') {
+    if (u.rol === 'estudiante' || u.rol === 'profesor') {
       this.api.obtenerAula(u.id).subscribe({
         next: ({ aulaId }) => {
           this.formulario.aulaId = aulaId;
@@ -116,10 +116,18 @@ export class UsuariosComponent {
   }
   cambiarRol(rol: RolUsuario) {
     this.formulario.rol = rol;
-    if (rol !== 'estudiante') {
+    if (rol !== 'estudiante' && rol !== 'profesor') {
       this.formulario.aulaId = null;
       this.asignacionAulaCargada.set(true);
     }
+  }
+  aulaTieneOtroTutor(aula: Aula): boolean {
+    const docenteActual = this.seleccionado();
+    return (
+      aula.tutorId !== null &&
+      aula.tutorId !== undefined &&
+      String(aula.tutorId) !== String(docenteActual?.id)
+    );
   }
   guardar() {
     if (this.guardando()) return;
@@ -131,7 +139,7 @@ export class UsuariosComponent {
     this.guardando.set(true);
     req.subscribe({
       next: (usuario) => {
-        const aulaAsignada = datosUsuario.rol === 'estudiante' ? aulaId : null;
+        const aulaAsignada = ['estudiante', 'profesor'].includes(datosUsuario.rol) ? aulaId : null;
         this.api.asignarAula(usuario.id, aulaAsignada).subscribe({
           next: () => {
             this.guardando.set(false);

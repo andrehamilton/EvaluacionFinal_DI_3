@@ -235,11 +235,21 @@ usuarios.get('/:id', asyncRoute(async (req, res) => {
 usuarios.get('/:id/aula', requireRoles('admin'), asyncRoute(async (req, res) => {
   const [[usuario]] = await pool.execute('SELECT id, rol FROM usuarios WHERE id = ?', [req.params.id]);
   if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado.' });
-  const [[asignacion]] = await pool.execute(
-    'SELECT aula_id FROM aula_alumnos WHERE alumno_id = ? ORDER BY aula_id LIMIT 1',
-    [req.params.id],
-  );
-  res.json({ aulaId: asignacion ? Number(asignacion.aula_id) : null });
+  let aulaId = null;
+  if (usuario.rol === 'estudiante') {
+    const [[asignacion]] = await pool.execute(
+      'SELECT aula_id FROM aula_alumnos WHERE alumno_id = ? ORDER BY aula_id LIMIT 1',
+      [req.params.id],
+    );
+    aulaId = asignacion ? Number(asignacion.aula_id) : null;
+  } else if (usuario.rol === 'profesor') {
+    const [[asignacion]] = await pool.execute(
+      'SELECT id FROM aulas WHERE tutor_id = ? LIMIT 1',
+      [req.params.id],
+    );
+    aulaId = asignacion ? Number(asignacion.id) : null;
+  }
+  res.json({ aulaId });
 }));
 usuarios.put('/:id/aula', requireRoles('admin'), asyncRoute(async (req, res) => {
   const aulaId = req.body?.aulaId === null || req.body?.aulaId === '' ? null : Number(req.body?.aulaId);
@@ -258,24 +268,37 @@ usuarios.put('/:id/aula', requireRoles('admin'), asyncRoute(async (req, res) => 
       await connection.rollback();
       return res.status(404).json({ error: 'Usuario no encontrado.' });
     }
-    if (aulaId !== null && usuario.rol !== 'estudiante') {
+    if (aulaId !== null && !['estudiante', 'profesor'].includes(usuario.rol)) {
       await connection.rollback();
-      return res.status(400).json({ error: 'Solo se puede asignar un aula a un estudiante.' });
+      return res.status(400).json({ error: 'Solo se puede asignar un aula a estudiantes o docentes.' });
     }
-    if (aulaId !== null) {
-      const [[aula]] = await connection.execute('SELECT id FROM aulas WHERE id = ?', [aulaId]);
+    await connection.execute('DELETE FROM aula_alumnos WHERE alumno_id = ?', [req.params.id]);
+    await connection.execute('UPDATE aulas SET tutor_id = NULL WHERE tutor_id = ?', [req.params.id]);
+
+    if (aulaId !== null && usuario.rol === 'estudiante') {
+      const [[aula]] = await connection.execute('SELECT id FROM aulas WHERE id = ? FOR UPDATE', [aulaId]);
       if (!aula) {
         await connection.rollback();
         return res.status(404).json({ error: 'El aula seleccionada no existe.' });
       }
-    }
-
-    await connection.execute('DELETE FROM aula_alumnos WHERE alumno_id = ?', [req.params.id]);
-    if (aulaId !== null) {
       await connection.execute(
         'INSERT INTO aula_alumnos (aula_id, alumno_id) VALUES (?, ?)',
         [aulaId, req.params.id],
       );
+    } else if (aulaId !== null && usuario.rol === 'profesor') {
+      const [[aula]] = await connection.execute(
+        'SELECT id, tutor_id FROM aulas WHERE id = ? FOR UPDATE',
+        [aulaId],
+      );
+      if (!aula) {
+        await connection.rollback();
+        return res.status(404).json({ error: 'El aula seleccionada no existe.' });
+      }
+      if (aula.tutor_id !== null && Number(aula.tutor_id) !== Number(req.params.id)) {
+        await connection.rollback();
+        return res.status(409).json({ error: 'El aula ya tiene otro docente asignado.' });
+      }
+      await connection.execute('UPDATE aulas SET tutor_id = ? WHERE id = ?', [req.params.id, aulaId]);
     }
     await connection.commit();
     res.json({ aulaId });
