@@ -58,7 +58,7 @@ export class AulasComponent {
     return this.auth.tieneRol(['admin']);
   }
   puedeEditarNotas(): boolean {
-    return this.auth.tieneRol(['admin', 'profesor']);
+    return this.auth.tieneRol(['admin']);
   }
   puedeVerNotas(alumnoId: number): boolean {
     return (

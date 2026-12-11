@@ -405,7 +405,7 @@ aulas.get('/:id/alumnos/:alumnoId/notas', asyncRoute(async (req, res) => {
     WHERE c.estado = 'activo' GROUP BY c.id, c.nombre ORDER BY c.nombre`, [req.params.alumnoId]);
   res.json(rows);
 }));
-aulas.put('/:id/alumnos/:alumnoId/notas', requireRoles('admin', 'profesor'), asyncRoute(async (req, res) => {
+aulas.put('/:id/alumnos/:alumnoId/notas', requireRoles('admin'), asyncRoute(async (req, res) => {
   const { cursoId, bimestre, nota, practicas, participacion } = req.body || {};
   if (!cursoId || ![1, 2, 3, 4].includes(Number(bimestre))) return res.status(400).json({ error: 'cursoId y bimestre entre 1 y 4 son obligatorios.' });
   if (participacion !== undefined && Number(bimestre) !== 1) return res.status(400).json({ error: 'La única nota de participación se registra junto al primer bimestre.' });
