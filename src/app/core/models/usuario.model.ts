@@ -6,6 +6,7 @@ export interface Usuario {
   email: string;
   rol: RolUsuario;
   activo?: boolean;
+  aulaId?: number | null;
 }
 
 export type CrearUsuario = Omit<Usuario, 'id'> & { password?: string };

@@ -83,14 +83,16 @@
   </div>
 </section>
 @if (modal()) {
-  <div class="modal-backdrop" (click)="modal.set(false)">
+  <div class="modal-backdrop" (click)="!guardando() && modal.set(false)">
     <section class="modal-card" (click)="$event.stopPropagation()">
       <div class="panel-head">
         <div>
           <p class="eyebrow">COMUNIDAD EDUCATIVA</p>
           <h2>{{ seleccionado() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
         </div>
-        <button class="icon-button" (click)="modal.set(false)">Cerrar</button>
+        <button class="icon-button" [disabled]="guardando()" (click)="modal.set(false)">
+          Cerrar
+        </button>
       </div>
       <form (ngSubmit)="guardar()">
         <label
@@ -112,15 +114,46 @@
           /></label>
         }
         <label
-          >Rol<select name="rol" [(ngModel)]="formulario.rol">
+          >Rol<select name="rol" [ngModel]="formulario.rol" (ngModelChange)="cambiarRol($event)">
             <option value="estudiante">Estudiante</option>
             <option value="profesor">Profesor</option>
             <option value="admin">Administrador</option>
           </select></label
         >
+        @if (formulario.rol === 'estudiante') {
+          <label
+            >Aula
+            <select name="aulaId" [(ngModel)]="formulario.aulaId" [disabled]="cargandoAulas()">
+              <option [ngValue]="null">Sin asignar</option>
+              @for (aula of aulas(); track aula.id) {
+                <option [ngValue]="aula.id">{{ aula.nombre }} · {{ aula.nivel }}</option>
+              }
+            </select>
+            @if (cargandoAulas()) {
+              <small>Cargando aulas...</small>
+            } @else if (!aulas().length) {
+              <small>No hay aulas creadas. Puedes crear una desde el menú Aulas.</small>
+            }
+          </label>
+        }
+        @if (errorFormulario()) {
+          <p class="alert form-alert">{{ errorFormulario() }}</p>
+        }
         <div class="modal-actions">
-          <button type="button" class="button secondary" (click)="modal.set(false)">Cancelar</button
-          ><button class="button primary">Guardar usuario</button>
+          <button
+            type="button"
+            class="button secondary"
+            [disabled]="guardando()"
+            (click)="modal.set(false)"
+          >
+            Cancelar
+          </button>
+          <button
+            class="button primary"
+            [disabled]="guardando() || cargandoAulas() || !asignacionAulaCargada()"
+          >
+            {{ guardando() ? 'Guardando...' : 'Guardar usuario' }}
+          </button>
         </div>
       </form>
     </section>

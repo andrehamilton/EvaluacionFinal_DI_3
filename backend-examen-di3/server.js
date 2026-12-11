@@ -232,6 +232,60 @@ usuarios.get('/:id', asyncRoute(async (req, res) => {
   if (!rows.length) return res.status(404).json({ error: 'Usuario no encontrado.' });
   res.json(userView(rows[0]));
 }));
+usuarios.get('/:id/aula', requireRoles('admin'), asyncRoute(async (req, res) => {
+  const [[usuario]] = await pool.execute('SELECT id, rol FROM usuarios WHERE id = ?', [req.params.id]);
+  if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado.' });
+  const [[asignacion]] = await pool.execute(
+    'SELECT aula_id FROM aula_alumnos WHERE alumno_id = ? ORDER BY aula_id LIMIT 1',
+    [req.params.id],
+  );
+  res.json({ aulaId: asignacion ? Number(asignacion.aula_id) : null });
+}));
+usuarios.put('/:id/aula', requireRoles('admin'), asyncRoute(async (req, res) => {
+  const aulaId = req.body?.aulaId === null || req.body?.aulaId === '' ? null : Number(req.body?.aulaId);
+  if (aulaId !== null && (!Number.isInteger(aulaId) || aulaId < 1)) {
+    return res.status(400).json({ error: 'Selecciona un aula válida.' });
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[usuario]] = await connection.execute(
+      'SELECT id, rol FROM usuarios WHERE id = ? FOR UPDATE',
+      [req.params.id],
+    );
+    if (!usuario) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'Usuario no encontrado.' });
+    }
+    if (aulaId !== null && usuario.rol !== 'estudiante') {
+      await connection.rollback();
+      return res.status(400).json({ error: 'Solo se puede asignar un aula a un estudiante.' });
+    }
+    if (aulaId !== null) {
+      const [[aula]] = await connection.execute('SELECT id FROM aulas WHERE id = ?', [aulaId]);
+      if (!aula) {
+        await connection.rollback();
+        return res.status(404).json({ error: 'El aula seleccionada no existe.' });
+      }
+    }
+
+    await connection.execute('DELETE FROM aula_alumnos WHERE alumno_id = ?', [req.params.id]);
+    if (aulaId !== null) {
+      await connection.execute(
+        'INSERT INTO aula_alumnos (aula_id, alumno_id) VALUES (?, ?)',
+        [aulaId, req.params.id],
+      );
+    }
+    await connection.commit();
+    res.json({ aulaId });
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}));
 usuarios.post('/', asyncRoute(async (req, res) => {
   const { nombre, email, password, rol, activo = 1 } = req.body || {};
   if (!nombre || !email) return res.status(400).json({ error: 'nombre y email son obligatorios.' });
