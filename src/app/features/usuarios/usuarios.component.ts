@@ -2,10 +2,74 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UsuariosService } from '../../core/services/usuarios.service';
 import { Usuario } from '../../core/models/usuario.model';
+import { RolUsuarioPipe } from '../../shared/pipes/rol-usuario.pipe';
 
-@Component({ selector:'app-usuarios',standalone:true,imports:[FormsModule],template:`
-<div class="page-heading"><div><p class="eyebrow">COMUNIDAD EDUCATIVA</p><h1>Usuarios</h1><p class="muted">Administra los accesos y roles de tu institución.</p></div><button class="button primary" (click)="nuevo()">＋ &nbsp; Nuevo usuario</button></div>
-<section class="panel table-panel"><div class="table-toolbar"><div class="search-box"><span>⌕</span><input [(ngModel)]="busqueda" placeholder="Buscar por nombre o correo…"></div><span class="count-label">{{ filtrados().length }} usuarios</span></div>@if(error()){<p class="alert">{{error()}}</p>}<div class="table-scroll"><table><thead><tr><th>USUARIO</th><th>ROL</th><th>ESTADO</th><th class="align-right">ACCIONES</th></tr></thead><tbody>@for(u of filtrados();track u.id){<tr><td><div class="user-cell"><span class="user-avatar">{{u.nombre.slice(0,1)}}</span><span><strong>{{u.nombre}}</strong><small class="table-sub">{{u.email}}</small></span></div></td><td><span class="role-label">{{u.rol}}</span></td><td><span class="badge" [class.badge-muted]="u.activo===false">{{u.activo===false?'inactivo':'activo'}}</span></td><td class="align-right"><button class="icon-button" aria-label="Editar" (click)="editar(u)">✎</button><button class="icon-button danger-text" aria-label="Eliminar" (click)="eliminar(u)">⌫</button></td></tr>}@empty{<tr><td colspan="4"><div class="empty-state"><span>♙</span><strong>{{cargando()?'Cargando usuarios…':'No hay usuarios registrados'}}</strong><p>{{cargando()?'':'Los usuarios aparecerán aquí cuando estén disponibles.'}}</p></div></td></tr>}</tbody></table></div></section>
-@if(modal()){<div class="modal-backdrop" (click)="modal.set(false)"><section class="modal-card" (click)="$event.stopPropagation()"><div class="panel-head"><div><p class="eyebrow">COMUNIDAD EDUCATIVA</p><h2>{{seleccionado()?'Editar usuario':'Nuevo usuario'}}</h2></div><button class="icon-button" (click)="modal.set(false)">×</button></div><form (ngSubmit)="guardar()"><label>Nombre completo<input name="nombre" [(ngModel)]="formulario.nombre" required></label><label>Correo electrónico<input type="email" name="email" [(ngModel)]="formulario.email" required></label>@if(!seleccionado()){<label>Contraseña<input type="password" name="password" [(ngModel)]="formulario.password" required></label>}<label>Rol<select name="rol" [(ngModel)]="formulario.rol"><option value="estudiante">Estudiante</option><option value="profesor">Profesor</option><option value="admin">Administrador</option></select></label><div class="modal-actions"><button type="button" class="button secondary" (click)="modal.set(false)">Cancelar</button><button class="button primary">Guardar usuario</button></div></form></section></div>}
-`})
-export class UsuariosComponent{private readonly api=inject(UsuariosService);readonly usuarios=signal<Usuario[]>([]);readonly cargando=signal(true);readonly modal=signal(false);readonly seleccionado=signal<Usuario|null>(null);readonly error=signal('');busqueda='';formulario:any={nombre:'',email:'',password:'',rol:'estudiante',activo:true};constructor(){this.cargar()}filtrados(){const q=this.busqueda.toLowerCase();return this.usuarios().filter(u=>u.nombre.toLowerCase().includes(q)||u.email.toLowerCase().includes(q))}cargar(){this.cargando.set(true);this.api.obtenerTodos().subscribe({next:d=>{this.usuarios.set(d);this.cargando.set(false)},error:()=>{this.error.set('No se pudo cargar la información. Comprueba que la API esté activa.');this.cargando.set(false)}})}nuevo(){this.seleccionado.set(null);this.formulario={nombre:'',email:'',password:'',rol:'estudiante',activo:true};this.modal.set(true)}editar(u:Usuario){this.seleccionado.set(u);this.formulario={...u};this.modal.set(true)}guardar(){const u=this.seleccionado();const data={...this.formulario};if(!data.password)delete data.password;const req=u?this.api.actualizar(u.id,data):this.api.crear(data);req.subscribe({next:()=>{this.modal.set(false);this.cargar()},error:()=>this.error.set('No se pudo guardar el usuario. Verifica la API y tus permisos.')})}eliminar(u:Usuario){if(confirm(`¿Eliminar a ${u.nombre}?`))this.api.eliminar(u.id).subscribe({next:()=>this.cargar(),error:()=>this.error.set('No se pudo eliminar el usuario.')})}}
+@Component({
+  selector: 'app-usuarios',
+  standalone: true,
+  imports: [FormsModule, RolUsuarioPipe],
+  templateUrl: './usuarios.component.html',
+  styleUrl: './usuarios.component.css',
+})
+export class UsuariosComponent {
+  private readonly api = inject(UsuariosService);
+  readonly usuarios = signal<Usuario[]>([]);
+  readonly cargando = signal(true);
+  readonly modal = signal(false);
+  readonly seleccionado = signal<Usuario | null>(null);
+  readonly error = signal('');
+  busqueda = '';
+  formulario: any = { nombre: '', email: '', password: '', rol: 'estudiante', activo: true };
+  constructor() {
+    this.cargar();
+  }
+  filtrados() {
+    const q = this.busqueda.toLowerCase();
+    return this.usuarios().filter(
+      (u) => u.nombre.toLowerCase().includes(q) || u.email.toLowerCase().includes(q),
+    );
+  }
+  cargar() {
+    this.cargando.set(true);
+    this.api.obtenerTodos().subscribe({
+      next: (d) => {
+        this.usuarios.set(d);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.error.set('No se pudo cargar la informacion. Comprueba que la API este activa.');
+        this.cargando.set(false);
+      },
+    });
+  }
+  nuevo() {
+    this.seleccionado.set(null);
+    this.formulario = { nombre: '', email: '', password: '', rol: 'estudiante', activo: true };
+    this.modal.set(true);
+  }
+  editar(u: Usuario) {
+    this.seleccionado.set(u);
+    this.formulario = { ...u };
+    this.modal.set(true);
+  }
+  guardar() {
+    const u = this.seleccionado();
+    const data = { ...this.formulario };
+    if (!data.password) delete data.password;
+    const req = u ? this.api.actualizar(u.id, data) : this.api.crear(data);
+    req.subscribe({
+      next: () => {
+        this.modal.set(false);
+        this.cargar();
+      },
+      error: () => this.error.set('No se pudo guardar el usuario. Verifica la API y tus permisos.'),
+    });
+  }
+  eliminar(u: Usuario) {
+    if (confirm(`Eliminar a ${u.nombre}?`))
+      this.api.eliminar(u.id).subscribe({
+        next: () => this.cargar(),
+        error: () => this.error.set('No se pudo eliminar el usuario.'),
+      });
+  }
+}

@@ -1,8 +1,24 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { RolUsuarioPipe } from '../../shared/pipes/rol-usuario.pipe';
 
-@Component({selector:'app-layout',standalone:true,imports:[RouterOutlet,RouterLink,RouterLinkActive],template:`
-<div class="app-shell"><aside class="sidebar" [class.sidebar-open]="menuAbierto()"><a class="brand" routerLink="/dashboard"><span class="brand-mark">A</span><span>Aula<span class="brand-light">Nova</span></span></a><div class="side-label">MENÚ PRINCIPAL</div><nav><a routerLink="/dashboard" routerLinkActive="nav-active"><span>⌂</span> Inicio</a><a routerLink="/cursos" routerLinkActive="nav-active"><span>▤</span> Cursos</a>@if(auth.tieneRol(['admin'])){<a routerLink="/usuarios" routerLinkActive="nav-active"><span>♙</span> Usuarios</a>}</nav><div class="sidebar-bottom"><div class="help-card"><span>✳</span><strong>¿Necesitas ayuda?</strong><small>Estamos aquí para acompañarte.</small><a href="mailto:soporte@aulanova.edu">Contactar soporte →</a></div><button class="profile" (click)="salir()"><span class="profile-avatar">{{ inicial() }}</span><span class="profile-info"><strong>{{ nombre() }}</strong><small>{{ auth.usuario()?.rol || 'Usuario' }}</small></span><span class="logout">↗</span></button></div></aside><main class="main-area"><header class="topbar"><button class="menu-toggle" (click)="menuAbierto.set(!menuAbierto())">☰</button><div class="breadcrumb">AulaNova <span>/</span> <strong>Espacio de trabajo</strong></div><div class="top-actions"><span class="online-dot"></span><span>Sesión segura</span><span class="top-avatar">{{ inicial() }}</span></div></header><div class="content-area"><router-outlet /></div><footer class="app-footer">© 2026 AulaNova <span>·</span> Gestión académica en un solo lugar</footer></main></div>
-`})
-export class LayoutComponent{readonly auth=inject(AuthService);private readonly router=inject(Router);readonly menuAbierto=signal(false);readonly nombre=()=>this.auth.usuario()?.nombre||this.auth.usuario()?.email||'Usuario';readonly inicial=()=>this.nombre().slice(0,1).toUpperCase();salir(){this.auth.cerrarSesion();void this.router.navigate(['/login'])}}
+@Component({
+  selector: 'app-layout',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, RolUsuarioPipe],
+  templateUrl: './layout.component.html',
+  styleUrl: './layout.component.css',
+})
+export class LayoutComponent {
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  readonly menuAbierto = signal(false);
+  readonly nombre = () => this.auth.usuario()?.nombre || this.auth.usuario()?.email || 'Usuario';
+  readonly inicial = () => this.nombre().slice(0, 1).toUpperCase();
+
+  salir(): void {
+    this.auth.cerrarSesion();
+    void this.router.navigate(['/login']);
+  }
+}

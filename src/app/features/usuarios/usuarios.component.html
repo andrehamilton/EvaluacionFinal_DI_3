@@ -1,0 +1,118 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">COMUNIDAD EDUCATIVA</p>
+    <h1>Usuarios</h1>
+    <p class="muted">Administra los accesos y roles de tu institucion.</p>
+  </div>
+  <button class="button primary" (click)="nuevo()">+ Nuevo usuario</button>
+</div>
+<section class="panel table-panel">
+  <div class="table-toolbar">
+    <div class="search-box">
+      <span>Buscar</span
+      ><input [(ngModel)]="busqueda" placeholder="Buscar por nombre o correo..." />
+    </div>
+    <span class="count-label">{{ filtrados().length }} usuarios</span>
+  </div>
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>USUARIO</th>
+          <th>ROL</th>
+          <th>ESTADO</th>
+          <th class="align-right">ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of filtrados(); track u.id) {
+          <tr>
+            <td>
+              <div class="user-cell">
+                <span class="user-avatar">{{ u.nombre.slice(0, 1) }}</span><span
+                  ><strong>{{ u.nombre }}</strong
+                  ><small class="table-sub">{{ u.email }}</small></span
+                >
+              </div>
+            </td>
+            <td>
+              <span class="role-label">{{ u.rol | rolUsuario }}</span>
+            </td>
+            <td>
+              <span class="badge" [class.badge-muted]="u.activo === false">{{
+                u.activo === false ? 'inactivo' : 'activo'
+              }}</span>
+            </td>
+            <td class="align-right">
+              <button class="icon-button" aria-label="Editar" (click)="editar(u)">âœŽ</button
+              ><button class="icon-button danger-text" aria-label="Eliminar" (click)="eliminar(u)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <span>â™™</span
+                ><strong>{{
+                  cargando() ? 'Cargando usuarios...' : 'No hay usuarios registrados'
+                }}</strong>
+                <p>
+                  {{ cargando() ? '' : 'Los usuarios apareceran aqui cuando esten disponibles.' }}
+                </p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+@if (modal()) {
+  <div class="modal-backdrop" (click)="modal.set(false)">
+    <section class="modal-card" (click)="$event.stopPropagation()">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">COMUNIDAD EDUCATIVA</p>
+          <h2>{{ seleccionado() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+        </div>
+        <button class="icon-button" (click)="modal.set(false)">Cerrar</button>
+      </div>
+      <form (ngSubmit)="guardar()">
+        <label
+          >Nombre completo<input name="nombre" [(ngModel)]="formulario.nombre" required /></label
+        ><label
+          >Correo electronico<input
+            type="email"
+            name="email"
+            [(ngModel)]="formulario.email"
+            required
+        /></label>
+        @if (!seleccionado()) {
+          <label
+            >Contrasena<input
+              type="password"
+              name="password"
+              [(ngModel)]="formulario.password"
+              required
+          /></label>
+        }
+        <label
+          >Rol<select name="rol" [(ngModel)]="formulario.rol">
+            <option value="estudiante">Estudiante</option>
+            <option value="profesor">Profesor</option>
+            <option value="admin">Administrador</option>
+          </select></label
+        >
+        <div class="modal-actions">
+          <button type="button" class="button secondary" (click)="modal.set(false)">Cancelar</button
+          ><button class="button primary">Guardar usuario</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

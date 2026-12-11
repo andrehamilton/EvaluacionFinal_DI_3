@@ -1,0 +1,102 @@
+/* Estilos espec?ficos de este componente. */
+/* Interacciones ligeras para las tarjetas del panel. */
+.stats-grid .stat-card,
+.dashboard-grid > .panel,
+.dashboard-grid > .welcome-panel,
+.quick-links > a {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.stats-grid .stat-card:hover,
+.dashboard-grid > .panel:hover,
+.dashboard-grid > .welcome-panel:hover,
+.quick-links > a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgb(48 38 83 / 9%);
+}
+
+.stats-grid .stat-card:not(.accent-card):hover,
+.dashboard-grid > .panel:hover,
+.quick-links > a:hover {
+  border-color: #ded8f7;
+}
+
+.stat-icon,
+.course-avatar,
+.quick-icon {
+  transition: transform 180ms ease;
+}
+
+.stat-card:hover .stat-icon,
+.course-row:hover .course-avatar,
+.quick-links > a:hover .quick-icon {
+  transform: scale(1.08);
+}
+
+.course-row {
+  transition: background-color 160ms ease;
+}
+
+.course-row:hover {
+  background-color: #faf9ff;
+}
+
+.quick-links > a b {
+  transition: transform 180ms ease;
+}
+
+.quick-links > a:hover b {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-grid .stat-card,
+  .dashboard-grid > .panel,
+  .dashboard-grid > .welcome-panel,
+  .quick-links > a,
+  .stat-icon,
+  .course-avatar,
+  .quick-icon,
+  .course-row,
+  .quick-links > a b {
+    transition: none;
+  }
+
+  .stats-grid .stat-card:hover,
+  .dashboard-grid > .panel:hover,
+  .dashboard-grid > .welcome-panel:hover,
+  .quick-links > a:hover,
+  .stat-card:hover .stat-icon,
+  .course-row:hover .course-avatar,
+  .quick-links > a:hover .quick-icon,
+  .quick-links > a:hover b {
+    transform: none;
+  }
+}
+/* Coordinated accents from the supplied color palette. */
+.stat-icon.violet,
+.quick-icon {
+  color: #8352bd;
+  background: #f1e8ff;
+}
+.stat-icon.blue,
+.quick-icon.blue {
+  color: #368da7;
+  background: #e4f8fd;
+}
+.stat-icon.green {
+  color: #548d32;
+  background: #ecf8df;
+}
+.welcome-panel {
+  background: #f7e9f2;
+}
+.welcome-icon {
+  color: #9b4e82;
+}
+.welcome-panel h2 em {
+  color: #a34c83;
+}

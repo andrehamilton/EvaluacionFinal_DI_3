@@ -1,0 +1,54 @@
+.auth-switch {
+  display: block;
+  width: 100%;
+  margin-top: 15px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: #654dc9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-switch:hover {
+  text-decoration: underline;
+}
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-field input {
+  padding-right: 44px;
+}
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #858198;
+  cursor: pointer;
+}
+.password-toggle:hover {
+  background: #f2efff;
+  color: #654dc9;
+}
+.password-toggle:focus-visible {
+  outline: 2px solid #7962de;
+  outline-offset: 1px;
+}
+.password-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}

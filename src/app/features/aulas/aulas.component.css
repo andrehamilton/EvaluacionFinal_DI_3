@@ -1,0 +1,83 @@
+.class-grid {
+}
+.class-card {
+  padding: 18px;
+  margin-bottom: 0;
+}
+.class-card-top,
+.class-card-bottom,
+.class-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.class-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f0edff;
+  color: #7058d8;
+  font-size: 20px;
+}
+.class-card h2 {
+  font:
+    700 17px Manrope,
+    sans-serif;
+  margin: 17px 0 5px;
+}
+.class-card-bottom {
+  border-top: 1px solid #f2f0f5;
+  padding-top: 13px;
+  margin-top: 16px;
+  font-size: 10px;
+  color: #8a869b;
+}
+.class-card-actions {
+  border-top: 1px solid #f2f0f5;
+  padding-top: 9px;
+  margin-top: 10px;
+}
+.back-link {
+  border: 0;
+  background: none;
+  padding: 0 0 12px;
+  cursor: pointer;
+}
+.grades-modal {
+  width: min(850px, 100%);
+}
+.grades-scroll {
+  margin-top: 16px;
+}
+.grade-input {
+  width: 65px;
+  border: 1px solid #e9e6f0;
+  border-radius: 6px;
+  padding: 7px;
+  text-align: center;
+  font-size: 11px;
+  color: #37344a;
+}
+.grades-modal .modal-actions {
+  margin-top: 16px;
+}
+.modal-card select[multiple] {
+  min-height: 130px;
+}
+@media (max-width: 700px) {
+  .class-grid {
+  }
+  .grades-modal {
+    padding: 15px;
+  }
+  .grade-input {
+    width: 52px;
+  }
+  .grades-scroll th,
+  .grades-scroll td {
+    padding: 9px 7px;
+  }
+}

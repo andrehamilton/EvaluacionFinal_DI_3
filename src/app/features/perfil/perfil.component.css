@@ -1,0 +1,134 @@
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.profile-panel {
+  padding: 22px;
+}
+.profile-panel h2 {
+  font:
+    700 16px Manrope,
+    sans-serif;
+  margin: 0;
+  color: #2e2b42;
+}
+.profile-panel .panel-head p {
+  font-size: 10px;
+  color: #a09cad;
+  margin: 5px 0 0;
+}
+.profile-avatar.large {
+  width: 42px;
+  height: 42px;
+  font-size: 14px;
+}
+.profile-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 22px;
+}
+.profile-form label {
+  display: grid;
+  gap: 7px;
+  color: #57536a;
+  font-size: 11px;
+  font-weight: 600;
+}
+.profile-form input {
+  width: 100%;
+  border: 1px solid #e9e6f0;
+  border-radius: 7px;
+  padding: 11px 12px;
+  outline: 0;
+  color: #37344a;
+  font-size: 12px;
+  background: white;
+}
+.profile-form input:focus {
+  border-color: #927fdf;
+  box-shadow: 0 0 0 3px #f2efff;
+}
+.profile-form input:disabled {
+  background: #f7f6fa;
+  color: #89859a;
+}
+.profile-form small {
+  font-size: 9px;
+  color: #9995a8;
+  font-weight: 400;
+}
+.optional-label {
+  color: #aaa6b5;
+  font-size: 9px;
+  font-weight: 400;
+}
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+.school-profile .eyebrow {
+  margin: 0 0 8px;
+}
+.school-profile h2 {
+  margin-bottom: 16px;
+}
+.student-class {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 0;
+  border-top: 1px solid #f2f0f5;
+}
+.student-class > span:last-child {
+  display: grid;
+  gap: 5px;
+}
+.student-class strong {
+  font-size: 12px;
+  color: #353248;
+}
+.student-class small {
+  font-size: 10px;
+  color: #918da1;
+}
+.profile-success {
+  background: #eaf8f1;
+  color: #28865f;
+  border: 1px solid #d7f0e4;
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: 11px;
+  margin: 10px 0;
+}
+.logout-action {
+  flex: none;
+}
+@media (max-width: 850px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .profile-panel {
+    padding: 17px;
+  }
+  .profile-actions .button {
+    width: 100%;
+  }
+}
+@media (max-width: 850px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .profile-panel {
+    padding: 17px;
+  }
+  .profile-actions .button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "backend-examen-di3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API para el sistema de examen DI3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed-admin.js",
+    "seed:demo": "node seed-demo.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0"
+  }
+}

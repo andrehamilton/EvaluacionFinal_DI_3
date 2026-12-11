@@ -1,0 +1,73 @@
+.nav-icon,
+.help-icon,
+.signout-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+.nav-icon::before,
+.help-icon::before,
+.signout-icon::before {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1;
+}
+.nav-home::before {
+  content: '\2302';
+}
+.nav-courses::before {
+  content: '\25a4';
+}
+.nav-classes::before {
+  content: '\25a6';
+}
+.nav-profile::before {
+  content: '\2659';
+}
+.nav-users::before {
+  content: '\2659';
+}
+.help-icon::before {
+  content: '\2733';
+}
+.signout-icon::before {
+  content: '\2197';
+}
+.sidebar nav a {
+  white-space: nowrap;
+  min-height: 42px;
+}
+.sidebar nav a span.nav-icon {
+  font-size: 16px;
+}
+.help-card > span.help-icon {
+  color: #7862db;
+  font-size: 16px;
+}
+.logout-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px;
+  border: 1px solid #efedf4;
+  border-radius: 7px;
+  background: #fff;
+  color: #77748b;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.logout-action:hover {
+  background: #fff1f0;
+  border-color: #ffdfdc;
+  color: #bd514e;
+}
+.logout-action span {
+  font-size: 14px;
+}

@@ -1,0 +1,253 @@
+@if (aulaActiva()) {
+  <div class="page-heading">
+    <div>
+      <button class="text-link back-link" (click)="aulaActiva.set(null)">← Todas las aulas</button>
+      <p class="eyebrow">{{ aulaActiva()!.nivel }}</p>
+      <h1>{{ aulaActiva()!.nombre }}</h1>
+      <p class="muted">
+        Tutor: {{ aulaActiva()!.tutor || 'Sin asignar' }} ·
+        {{ aulaActiva()!.alumnos.length }} alumnos
+      </p>
+    </div>
+  </div>
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+  <section class="panel table-panel">
+    <div class="table-toolbar">
+      <strong>Alumnos del aula</strong
+      ><span class="count-label">{{ aulaActiva()!.alumnos.length }} estudiantes</span>
+    </div>
+    <div class="table-scroll table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ALUMNO</th>
+            <th>CORREO</th>
+            <th class="align-right">NOTAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (alumno of aulaActiva()!.alumnos; track alumno.id) {
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <span class="user-avatar">{{ alumno.nombre.slice(0, 1) }}</span><strong>{{
+                    alumno.nombre
+                  }}</strong>
+                </div>
+              </td>
+              <td>{{ alumno.email }}</td>
+              <td class="align-right">
+                @if (puedeVerNotas(alumno.id)) {
+                  <button class="button secondary" (click)="verNotas(alumno)">Ver notas</button>
+                } @else {
+                  <span class="role-label">Notas privadas</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3">
+                <div class="empty-state">
+                  <strong>Aún no hay alumnos en esta aula</strong>
+                  <p>Agrega alumnos desde la edición del aula.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ORGANIZACIÓN ESCOLAR</p>
+      <h1>Aulas</h1>
+      <p class="muted">
+        Ingresa a cada aula para consultar tutor, alumnos y sus notas por bimestre.
+      </p>
+    </div>
+    @if (esAdmin()) {
+      <button class="button primary" (click)="nueva()">＋ &nbsp; Nueva aula</button>
+    }
+  </div>
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+  <section class="class-grid row g-3">
+    @for (aula of aulas(); track aula.id) {
+      <article class="class-card panel col-12 col-md-6 col-xl-4">
+        <div class="class-card-top">
+          <span class="class-icon">▦</span><span class="badge">{{ aula.nivel }}</span>
+        </div>
+        <h2>{{ aula.nombre }}</h2>
+        <p class="muted">Tutor: {{ aula.tutor || 'Sin asignar' }}</p>
+        <div class="class-card-bottom">
+          <span>{{ aula.cantidadAlumnos || 0 }} alumnos</span
+          ><button class="button secondary" (click)="abrir(aula)">Ingresar →</button>
+        </div>
+        @if (esAdmin()) {
+          <div class="class-card-actions">
+            <button class="text-link" (click)="editar(aula)">Editar aula y alumnos</button
+            ><button
+              class="icon-button danger-text"
+              aria-label="Eliminar aula"
+              (click)="eliminar(aula)"
+            >
+              ⌫
+            </button>
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="panel empty-state col-12">
+        <strong>{{ cargando() ? 'Cargando aulas…' : 'Todavía no hay aulas registradas' }}</strong>
+        <p>{{ cargando() ? '' : 'Crea un aula para organizar alumnos y tutores.' }}</p>
+      </div>
+    }
+  </section>
+}
+
+@if (modal()) {
+  <div class="modal-backdrop" (click)="modal.set(false)">
+    <section class="modal-card" (click)="$event.stopPropagation()">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">ORGANIZACIÓN ESCOLAR</p>
+          <h2>{{ seleccionado() ? 'Editar aula' : 'Nueva aula' }}</h2>
+        </div>
+        <button class="icon-button" (click)="modal.set(false)">×</button>
+      </div>
+      <form (ngSubmit)="guardarAula()">
+        <label
+          >Nombre del aula<input
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            placeholder="1.º A"
+            required /></label
+        ><label
+          >Nivel o grado<input
+            name="nivel"
+            [(ngModel)]="formulario.nivel"
+            placeholder="Primaria · 1.º grado"
+            required /></label
+        ><label
+          >Tutor<select name="tutorId" [(ngModel)]="formulario.tutorId">
+            <option [ngValue]="null">Sin asignar</option>
+            @for (docente of docentes(); track docente.id) {
+              <option [ngValue]="+docente.id">{{ docente.nombre }}</option>
+            }
+          </select></label
+        ><label
+          >Alumnos del aula<select
+            name="alumnos"
+            multiple
+            size="6"
+            [(ngModel)]="alumnosSeleccionados"
+          >
+            @for (alumno of estudiantes(); track alumno.id) {
+              <option [ngValue]="+alumno.id">{{ alumno.nombre }}</option>
+            }</select
+          ><small class="muted">Usa Ctrl (o Cmd en Mac) para seleccionar varios.</small></label
+        >
+        <div class="modal-actions">
+          <button type="button" class="button secondary" (click)="modal.set(false)">Cancelar</button
+          ><button class="button primary">Guardar aula</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (alumnoSeleccionado()) {
+  <div class="modal-backdrop" (click)="alumnoSeleccionado.set(null)">
+    <section class="modal-card grades-modal" (click)="$event.stopPropagation()">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">{{ aulaActiva()?.nombre }}</p>
+          <h2>{{ alumnoSeleccionado()!.nombre }}</h2>
+          <p class="muted">Notas durante los cuatro bimestres</p>
+        </div>
+        <button class="icon-button" (click)="alumnoSeleccionado.set(null)">×</button>
+      </div>
+      @if (error()) {
+        <p class="alert">{{ error() }}</p>
+      }
+      <div class="table-scroll table-responsive grades-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">CURSO</th>
+              @for (b of [1, 2, 3, 4]; track b) {
+                <th colspan="3">BIMESTRE {{ b }}</th>
+              }
+              <th rowspan="2">PARTICIPACION</th>
+              <th rowspan="2">PROMEDIO FINAL</th>
+            </tr>
+            <tr>
+              @for (b of [1, 2, 3, 4]; track b) {
+                <th>PRACTICA</th>
+                <th>EVALUACION</th>
+                <th>PROMEDIO</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of notas(); track fila.cursoId) {
+              <tr>
+                <td>
+                  <strong>{{ fila.curso }}</strong>
+                </td>
+                @for (b of [1, 2, 3, 4]; track b) {
+                  @for (tipo of tiposNota; track tipo.key) {
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        min="0"
+                        max="20"
+                        step="0.5"
+                        [ngModel]="valor(fila, b, tipo.key)"
+                        (ngModelChange)="guardarNota(fila, b, tipo.key, $event)"
+                        [ngModelOptions]="{ standalone: true }"
+                        [readonly]="!puedeEditarNotas()"
+                        [attr.aria-label]="tipo.label + ', bimestre ' + b + ', ' + fila.curso"
+                      />
+                    </td>
+                  }
+                  <td class="grade-average">{{ promedioBimestre(fila, b) ?? '?' }}</td>
+                }
+                <td>
+                  <input
+                    class="grade-input"
+                    type="number"
+                    min="0"
+                    max="20"
+                    step="0.5"
+                    [ngModel]="fila.participacion"
+                    (ngModelChange)="guardarNota(fila, 1, 'participacion', $event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [readonly]="!puedeEditarNotas()"
+                    [attr.aria-label]="'Participacion, ' + fila.curso"
+                  />
+                </td>
+                <td class="grade-average final-average">{{ promedioCurso(fila) ?? '?' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="15">
+                  <div class="empty-state">No hay cursos activos para registrar notas.</div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="button secondary" (click)="alumnoSeleccionado.set(null)">Cerrar</button>
+      </div>
+    </section>
+  </div>
+}

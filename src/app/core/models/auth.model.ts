@@ -5,6 +5,11 @@ export interface CredencialesLogin {
   password: string;
 }
 
+export interface DatosRegistro extends CredencialesLogin {
+  nombre: string;
+  apellido: string;
+}
+
 export interface RespuestaLogin {
   token: string;
   usuario: Usuario;
@@ -17,4 +22,6 @@ export interface UsuarioToken {
   nombre?: string;
   rol?: RolUsuario;
   exp?: number;
+  correoPersonal?: string | null;
+  edad?: number | null;
 }

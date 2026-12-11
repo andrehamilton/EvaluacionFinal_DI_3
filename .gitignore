@@ -8,6 +8,8 @@
 
 # Node
 /node_modules
+backend-examen-di3/node_modules
+backend-examen-di3/.env
 npm-debug.log
 yarn-error.log
 

@@ -1,0 +1,227 @@
+<main class="login-page">
+  <section class="login-card">
+    <a class="brand" routerLink="/login"
+      ><span class="brand-mark">A</span><span>Aula<span class="brand-light">Nova</span></span></a
+    >
+    <p class="eyebrow">PLATAFORMA ACADÉMICA</p>
+    <h1>{{ modoRegistro() ? 'Crea tu cuenta' : 'Bienvenido de nuevo' }}</h1>
+    <p class="muted">
+      {{
+        modoRegistro()
+          ? 'Regístrate como estudiante para ingresar a la plataforma.'
+          : 'Ingresa tus datos para acceder a tu espacio de trabajo.'
+      }}
+    </p>
+
+    @if (!modoRegistro()) {
+      <form [formGroup]="form" (ngSubmit)="entrar()">
+        <label for="email">Correo electrónico</label
+        ><input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="nombre@institucion.edu"
+          autocomplete="username"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field-error">Ingresa un correo válido.</small>
+        }
+        <label for="password">Contrasena</label>
+        <div class="password-field">
+          <input
+            id="password"
+            [type]="mostrarPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Tu contrasena"
+            autocomplete="current-password"
+          />
+          <button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="mostrarPassword() ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+            [attr.aria-pressed]="mostrarPassword()"
+            (click)="mostrarPassword.update((mostrar) => !mostrar)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        @if (error()) {
+          <p class="alert">{{ error() }}</p>
+        }
+        <button class="button primary full" [disabled]="form.invalid || cargando()">
+          {{ cargando() ? 'Ingresando…' : 'Iniciar sesión' }} <span>→</span>
+        </button>
+      </form>
+    } @else {
+      <form [formGroup]="registroForm" (ngSubmit)="registrar()">
+        <label for="nombre-registro">Nombre</label
+        ><input
+          id="nombre-registro"
+          type="text"
+          formControlName="nombre"
+          placeholder="Tu nombre"
+          autocomplete="given-name"
+          required
+          minlength="2"
+          maxlength="60"
+          pattern="[A-Za-zÀ-ÿ]+([ '-][A-Za-zÀ-ÿ]+)*"
+        />
+        @if (registroForm.controls.nombre.touched && registroForm.controls.nombre.invalid) {
+          <small class="field-error">Escribe un nombre de 2 a 60 letras.</small>
+        }
+        <label for="apellido-registro">Apellido</label
+        ><input
+          id="apellido-registro"
+          type="text"
+          formControlName="apellido"
+          placeholder="Tu apellido"
+          autocomplete="family-name"
+          required
+          minlength="2"
+          maxlength="60"
+          pattern="[A-Za-zÀ-ÿ]+([ '-][A-Za-zÀ-ÿ]+)*"
+        />
+        @if (registroForm.controls.apellido.touched && registroForm.controls.apellido.invalid) {
+          <small class="field-error">Escribe un apellido de 2 a 60 letras.</small>
+        }
+        <label for="email-registro">Correo electrónico</label
+        ><input
+          id="email-registro"
+          type="email"
+          formControlName="email"
+          placeholder="usuario@aulanova.edu.pe"
+          autocomplete="email"
+          required
+          maxlength="150"
+          pattern="[^\s@]+@aulanova\.edu\.pe"
+        />
+        @if (registroForm.controls.email.touched && registroForm.controls.email.invalid) {
+          <small class="field-error"
+            >Ingresa un correo válido, por ejemplo nombre@dominio.com.</small
+          >
+        }
+        <label for="password-registro">Contrasena (8 a 72 caracteres)</label>
+        <div class="password-field">
+          <input
+            id="password-registro"
+            [type]="mostrarPasswordRegistro() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+            required
+            minlength="8"
+            maxlength="72"
+          />
+          <button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="
+              mostrarPasswordRegistro() ? 'Ocultar contrasena' : 'Mostrar contrasena'
+            "
+            [attr.aria-pressed]="mostrarPasswordRegistro()"
+            (click)="mostrarPasswordRegistro.update((mostrar) => !mostrar)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        @if (registroForm.controls.password.touched && registroForm.controls.password.invalid) {
+          <small class="field-error">La contraseña debe tener al menos 8 caracteres.</small>
+        }
+        <label for="confirmar-password">Volver a escribir la contrasena</label>
+        <div class="password-field">
+          <input
+            id="confirmar-password"
+            [type]="mostrarConfirmacion() ? 'text' : 'password'"
+            formControlName="confirmarPassword"
+            autocomplete="new-password"
+            required
+            minlength="8"
+            maxlength="72"
+          />
+          <button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="mostrarConfirmacion() ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+            [attr.aria-pressed]="mostrarConfirmacion()"
+            (click)="mostrarConfirmacion.update((mostrar) => !mostrar)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        @if (registroForm.controls.confirmarPassword.touched && !passwordsCoinciden()) {
+          <small class="field-error">Las contraseñas deben coincidir.</small>
+        }
+        @if (error()) {
+          <p class="alert">{{ error() }}</p>
+        }
+        <button
+          class="button primary full"
+          [disabled]="registroForm.invalid || !passwordsCoinciden() || cargando()"
+        >
+          {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }} <span>→</span>
+        </button>
+      </form>
+    }
+    <button class="auth-switch" type="button" (click)="alternarModo()">
+      {{ modoRegistro() ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Crear cuenta' }}
+    </button>
+    <div class="login-note">
+      <span>♙</span>
+      {{
+        modoRegistro()
+          ? 'Las cuentas nuevas se crean con rol de estudiante.'
+          : 'Acceso seguro para la comunidad educativa'
+      }}
+    </div>
+  </section>
+  <aside class="login-art">
+    <div class="art-top">
+      <span class="brand-spark" aria-hidden="true">?</span> AULANOVA ? APRENDER ? CRECER
+    </div>
+    <div class="art-copy">
+      <span class="art-tag">Tu futuro comienza aqui</span>
+      <h2>Todo el conocimiento<br /><em>en un solo lugar.</em></h2>
+      <p>Accede a tus cursos, organiza tus aulas y acompanha cada paso de tu aprendizaje.</p>
+      <div class="art-benefits">
+        <div>
+          <span class="benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 5.5c3.3-.8 6.3-.2 9 1.7v12c-2.7-1.9-5.7-2.5-9-1.7zM21 5.5c-3.3-.8-6.3-.2-9 1.7v12c2.7-1.9 5.7-2.5 9-1.7z"
+              />
+              <path d="M6 9h3M6 12h3M15 9h3M15 12h3" />
+            </svg> </span
+          ><strong>Aprende</strong><small>a tu ritmo</small>
+        </div>
+        <div>
+          <span class="benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 20h18M6 17v-5h3v5M11 17V8h3v9M16 17V4h3v13" />
+              <path d="m5 8 5-4 4 2 5-4" />
+            </svg> </span
+          ><strong>Mejora tus</strong><small>habilidades</small>
+        </div>
+        <div>
+          <span class="benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M8 4h8v4a4 4 0 0 1-8 0V4zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 20h8M10 17h4"
+              />
+            </svg> </span
+          ><strong>Cumple tus</strong><small>objetivos</small>
+        </div>
+      </div>
+    </div>
+    <div class="art-decoration art-decoration-one"></div>
+    <div class="art-decoration art-decoration-two"></div>
+    <div class="art-footer">AULANOVA ? GESTION ACADEMICA</div>
+  </aside>
+</main>

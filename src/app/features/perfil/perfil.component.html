@@ -1,0 +1,110 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">MI CUENTA</p>
+    <h1>Mi perfil</h1>
+    <p class="muted">Actualiza tus datos personales y consulta tu información escolar.</p>
+  </div>
+</div>
+@if (error()) {
+  <p class="alert">{{ error() }}</p>
+}
+@if (exito()) {
+  <p class="profile-success">{{ exito() }}</p>
+}
+@if (cargando()) {
+  <section class="panel profile-panel"><p class="muted">Cargando perfil…</p></section>
+} @else {
+  <div class="profile-grid">
+    <section class="panel profile-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Datos personales</h2>
+          <p>El correo institucional se mantiene para iniciar sesión.</p>
+        </div>
+        <span class="profile-avatar large">{{ inicial() }}</span>
+      </div>
+      <form class="profile-form" (ngSubmit)="guardar()">
+        <label
+          >Nombre completo<input
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            required
+            minlength="2"
+            maxlength="120"
+            autocomplete="name"
+        /></label>
+        <label
+          >Correo institucional<input
+            name="email"
+            type="email"
+            [ngModel]="perfil()?.email"
+            disabled
+          /><small>Este correo no se puede cambiar desde el perfil.</small></label
+        >
+        <label
+          >Correo personal <span class="optional-label">Opcional</span
+          ><input
+            name="correoPersonal"
+            type="email"
+            [(ngModel)]="formulario.correoPersonal"
+            maxlength="150"
+            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+            placeholder="tunombre@gmail.com"
+            autocomplete="email"
+          /><small>Debe ser un correo válido y distinto al institucional.</small></label
+        >
+        <label
+          >Edad<input
+            name="edad"
+            type="number"
+            [(ngModel)]="formulario.edad"
+            min="5"
+            max="100"
+            step="1"
+            placeholder="Tu edad"
+          /><small>Ingresa una edad entre 5 y 100 años.</small></label
+        >
+        <div class="profile-actions">
+          <button class="button primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </form>
+    </section>
+    <section class="panel profile-panel school-profile">
+      <p class="eyebrow">INFORMACIÓN ESCOLAR</p>
+      <h2>
+        {{
+          perfil()?.rol === 'estudiante'
+            ? 'Mi aula'
+            : perfil()?.rol === 'profesor'
+              ? 'Aulas a mi cargo'
+              : 'Cuenta administradora'
+        }}
+      </h2>
+      @if (perfil()?.rol === 'admin') {
+        <p class="muted">Tu cuenta administra la plataforma.</p>
+      } @else {
+        @for (aula of perfil()?.aulas ?? []; track aula.id) {
+          <article class="student-class">
+            <span class="class-icon">▦</span
+            ><span
+              ><strong>{{ aula.nombre }}</strong
+              ><small>{{ aula.nivel }}</small
+              ><small>Tutor: {{ aula.tutor || 'Sin asignar' }}</small></span
+            >
+          </article>
+        }
+        @if (!perfil()?.aulas?.length) {
+          <p class="muted">
+            {{
+              perfil()?.rol === 'estudiante'
+                ? 'Aún no tienes un aula asignada. Comunícate con la administración del colegio.'
+                : 'No tienes aulas asignadas como tutor.'
+            }}
+          </p>
+        }
+      }
+    </section>
+  </div>
+}

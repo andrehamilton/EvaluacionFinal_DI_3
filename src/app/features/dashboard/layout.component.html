@@ -1,0 +1,61 @@
+<div class="app-shell">
+  <aside class="sidebar" [class.sidebar-open]="menuAbierto()">
+    <a class="brand" routerLink="/dashboard"
+      ><span class="brand-mark">A</span><span>Aula<span class="brand-light">Nova</span></span></a
+    >
+    <div class="side-label">MENU PRINCIPAL</div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="nav-active"
+        ><span class="nav-icon nav-home"></span> Inicio</a
+      >
+      <a routerLink="/cursos" routerLinkActive="nav-active"
+        ><span class="nav-icon nav-courses"></span> Cursos</a
+      >
+      <a routerLink="/aulas" routerLinkActive="nav-active"
+        ><span class="nav-icon nav-classes"></span> Aulas</a
+      >
+      <a routerLink="/perfil" routerLinkActive="nav-active"
+        ><span class="nav-icon nav-profile"></span> Mi perfil</a
+      >
+      @if (auth.tieneRol(['admin'])) {
+        <a routerLink="/usuarios" routerLinkActive="nav-active"
+          ><span class="nav-icon nav-users"></span> Usuarios</a
+        >
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <span class="help-icon"></span><strong>Necesitas ayuda</strong
+        ><small>Estamos aqui para acompanarte.</small
+        ><a href="mailto:soporte@aulanova.edu"
+          >Contactar soporte <span aria-hidden="true">-</span></a
+        >
+      </div>
+      <div class="profile">
+        <span class="profile-avatar">{{ inicial() }}</span><span class="profile-info"
+          ><strong>{{ nombre() }}</strong
+          ><small>{{ auth.usuario()?.rol | rolUsuario }}</small></span
+        >
+      </div>
+      <button class="logout-action" (click)="salir()">
+        <span class="signout-icon" aria-hidden="true"></span> Cerrar sesión
+      </button>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="menu-toggle" aria-label="Abrir menu" (click)="menuAbierto.set(!menuAbierto())">
+        â˜°
+      </button>
+      <div class="breadcrumb">AulaNova <span>/</span> <strong>Espacio de trabajo</strong></div>
+      <div class="top-actions">
+        <span class="online-dot"></span><span>Sesion segura</span
+        ><span class="top-avatar">{{ inicial() }}</span>
+      </div>
+    </header>
+    <div class="content-area"><router-outlet /></div>
+    <footer class="app-footer">
+      2026 AulaNova <span>|</span> Gestion academica en un solo lugar
+    </footer>
+  </main>
+</div>
