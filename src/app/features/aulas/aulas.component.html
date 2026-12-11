@@ -172,7 +172,7 @@
 }
 
 @if (alumnoSeleccionado()) {
-  <div class="modal-backdrop" (click)="alumnoSeleccionado.set(null)">
+  <div class="modal-backdrop" (click)="cancelarEdicionNotas()">
     <section class="modal-card grades-modal" (click)="$event.stopPropagation()">
       <div class="panel-head">
         <div>
@@ -180,7 +180,7 @@
           <h2>{{ alumnoSeleccionado()!.nombre }}</h2>
           <p class="muted">Notas del bimestre {{ bimestreActivo() }}</p>
         </div>
-        <button class="icon-button" (click)="alumnoSeleccionado.set(null)">×</button>
+        <button class="icon-button" (click)="cancelarEdicionNotas()">×</button>
       </div>
       @if (error()) {
         <p class="alert">{{ error() }}</p>
@@ -251,7 +251,24 @@
         </table>
       </div>
       <div class="modal-actions">
-        <button class="button secondary" (click)="alumnoSeleccionado.set(null)">Cerrar</button>
+        <button
+          type="button"
+          class="button secondary"
+          [disabled]="guardandoNotas()"
+          (click)="cancelarEdicionNotas()"
+        >
+          Cancelar
+        </button>
+        @if (puedeEditarNotas()) {
+          <button
+            type="button"
+            class="button primary"
+            [disabled]="guardandoNotas() || notas().length === 0"
+            (click)="guardarNotas()"
+          >
+            {{ guardandoNotas() ? 'Guardando...' : 'Guardar notas' }}
+          </button>
+        }
       </div>
     </section>
   </div>

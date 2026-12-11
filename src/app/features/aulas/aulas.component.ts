@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { AulasService } from '../../core/services/aulas.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -29,6 +30,8 @@ export class AulasComponent {
   readonly bimestreActivo = signal<1 | 2 | 3 | 4>(1);
   readonly bimestres = [1, 2, 3, 4] as const;
   readonly notas = signal<NotasAlumno[]>([]);
+  readonly guardandoNotas = signal(false);
+  private notasOriginales: NotasAlumno[] = [];
   readonly tiposNota: { key: ComponenteNota; label: string }[] = [
     { key: 'practicas', label: 'Prácticas calificadas' },
     { key: 'nota', label: 'Evaluación bimestral' },
@@ -137,10 +140,22 @@ export class AulasComponent {
     this.alumnoSeleccionado.set(alumno);
     this.bimestreActivo.set(bimestre);
     this.notas.set([]);
+    this.notasOriginales = [];
+    this.error.set('');
     this.api.obtenerNotas(this.aulaActiva()!.id, alumno.id).subscribe({
-      next: (data) => this.notas.set(data),
+      next: (data) => {
+        this.notasOriginales = data.map((fila) => ({ ...fila }));
+        this.notas.set(data.map((fila) => ({ ...fila })));
+      },
       error: () => this.error.set('No se pudieron cargar las notas.'),
     });
+  }
+  cancelarEdicionNotas(): void {
+    if (this.guardandoNotas()) return;
+    this.alumnoSeleccionado.set(null);
+    this.notas.set([]);
+    this.notasOriginales = [];
+    this.error.set('');
   }
   valor(fila: NotasAlumno, bimestre: number, componente: ComponenteNota): number | null {
     if (componente === 'participacion') return fila.participacion;
@@ -174,8 +189,57 @@ export class AulasComponent {
           : `${componente}${bimestre}`;
     fila[campo as keyof NotasAlumno] = nota as never;
     this.notas.update((items) => [...items]);
-    this.api
-      .guardarNota(this.aulaActiva()!.id, alumno.id, fila.cursoId, bimestre, componente, nota)
-      .subscribe({ error: () => this.error.set('No se pudo guardar la nota.') });
+  }
+  guardarNotas(): void {
+    if (this.guardandoNotas()) return;
+    const alumno = this.alumnoSeleccionado();
+    const aula = this.aulaActiva();
+    if (!alumno || !aula || !this.puedeEditarNotas()) return;
+
+    const bimestre = this.bimestreActivo();
+    const originalesPorCurso = new Map(this.notasOriginales.map((fila) => [fila.cursoId, fila]));
+    const cambios = this.notas().flatMap((fila) => {
+      const original = originalesPorCurso.get(fila.cursoId);
+      if (!original) return [];
+      const solicitudes = this.tiposNota.flatMap((tipo) => {
+        const campo = tipo.key === 'nota' ? `bimestre${bimestre}` : `${tipo.key}${bimestre}`;
+        const valor = this.valor(fila, bimestre, tipo.key);
+        if (valor === original[campo as keyof NotasAlumno]) return [];
+        return [this.api.guardarNota(aula.id, alumno.id, fila.cursoId, bimestre, tipo.key, valor)];
+      });
+      if (bimestre === 1 && fila.participacion !== original.participacion) {
+        solicitudes.push(
+          this.api.guardarNota(
+            aula.id,
+            alumno.id,
+            fila.cursoId,
+            1,
+            'participacion',
+            fila.participacion,
+          ),
+        );
+      }
+      return solicitudes;
+    });
+
+    this.error.set('');
+    if (!cambios.length) {
+      this.cancelarEdicionNotas();
+      return;
+    }
+
+    this.guardandoNotas.set(true);
+    forkJoin(cambios).subscribe({
+      next: () => {
+        this.guardandoNotas.set(false);
+        this.cancelarEdicionNotas();
+      },
+      error: () => {
+        this.guardandoNotas.set(false);
+        this.error.set(
+          'No se pudieron guardar todas las notas. Revisa la conexión e intenta nuevamente.',
+        );
+      },
+    });
   }
 }
