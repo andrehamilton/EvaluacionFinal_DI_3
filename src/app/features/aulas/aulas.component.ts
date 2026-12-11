@@ -26,6 +26,8 @@ export class AulasComponent {
   readonly docentes = signal<Usuario[]>([]);
   readonly estudiantes = signal<Usuario[]>([]);
   readonly alumnoSeleccionado = signal<{ id: number; nombre: string } | null>(null);
+  readonly bimestreActivo = signal<1 | 2 | 3 | 4>(1);
+  readonly bimestres = [1, 2, 3, 4] as const;
   readonly notas = signal<NotasAlumno[]>([]);
   readonly tiposNota: { key: ComponenteNota; label: string }[] = [
     { key: 'practicas', label: 'Prácticas calificadas' },
@@ -126,21 +128,19 @@ export class AulasComponent {
   }
   eliminar(aula: Aula): void {
     if (confirm(`¿Eliminar el aula ${aula.nombre}?`))
-      this.api
-        .eliminar(aula.id)
-        .subscribe({
-          next: () => this.cargar(),
-          error: () => this.error.set('No se pudo eliminar el aula.'),
-        });
-  }
-  verNotas(alumno: { id: number; nombre: string }): void {
-    this.alumnoSeleccionado.set(alumno);
-    this.api
-      .obtenerNotas(this.aulaActiva()!.id, alumno.id)
-      .subscribe({
-        next: (data) => this.notas.set(data),
-        error: () => this.error.set('No se pudieron cargar las notas.'),
+      this.api.eliminar(aula.id).subscribe({
+        next: () => this.cargar(),
+        error: () => this.error.set('No se pudo eliminar el aula.'),
       });
+  }
+  verNotas(alumno: { id: number; nombre: string }, bimestre: 1 | 2 | 3 | 4): void {
+    this.alumnoSeleccionado.set(alumno);
+    this.bimestreActivo.set(bimestre);
+    this.notas.set([]);
+    this.api.obtenerNotas(this.aulaActiva()!.id, alumno.id).subscribe({
+      next: (data) => this.notas.set(data),
+      error: () => this.error.set('No se pudieron cargar las notas.'),
+    });
   }
   valor(fila: NotasAlumno, bimestre: number, componente: ComponenteNota): number | null {
     if (componente === 'participacion') return fila.participacion;
@@ -153,20 +153,6 @@ export class AulasComponent {
       .filter((valor): valor is number => valor !== null && valor !== undefined);
     return valores.length
       ? (valores.reduce((total, valor) => total + Number(valor), 0) / valores.length).toFixed(2)
-      : null;
-  }
-  promedioCurso(fila: NotasAlumno): string | null {
-    const valores: number[] = [];
-    for (const bimestre of [1, 2, 3, 4]) {
-      for (const tipo of this.tiposNota) {
-        const valor = this.valor(fila, bimestre, tipo.key);
-        if (valor !== null && valor !== undefined) valores.push(Number(valor));
-      }
-    }
-    if (fila.participacion !== null && fila.participacion !== undefined)
-      valores.push(Number(fila.participacion));
-    return valores.length
-      ? (valores.reduce((total, valor) => total + valor, 0) / valores.length).toFixed(2)
       : null;
   }
   guardarNota(

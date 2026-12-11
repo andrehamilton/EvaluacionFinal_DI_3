@@ -81,3 +81,29 @@
     padding: 9px 7px;
   }
 }
+.grade-period-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 250px;
+}
+.grade-period-button {
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.grades-modal table {
+  min-width: 560px;
+}
+@media (max-width: 700px) {
+  .grade-period-buttons {
+    min-width: 230px;
+    gap: 4px;
+  }
+  .grade-period-button {
+    padding: 0 7px;
+    font-size: 8px;
+  }
+}

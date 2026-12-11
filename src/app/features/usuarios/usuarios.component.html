@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">COMUNIDAD EDUCATIVA</p>
     <h1>Usuarios</h1>
-    <p class="muted">Administra los accesos y roles de tu institucion.</p>
+    <p class="muted">Administra los accesos y roles de tu institución.</p>
   </div>
   <button class="button primary" (click)="nuevo()">+ Nuevo usuario</button>
 </div>
@@ -47,9 +47,19 @@
               }}</span>
             </td>
             <td class="align-right">
-              <button class="icon-button" aria-label="Editar" (click)="editar(u)">âœŽ</button
-              ><button class="icon-button danger-text" aria-label="Eliminar" (click)="eliminar(u)">
-                Eliminar
+              <button class="icon-button" aria-label="Editar" title="Editar" (click)="editar(u)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z" />
+                </svg></button
+              ><button
+                class="icon-button danger-text"
+                aria-label="Eliminar"
+                title="Eliminar"
+                (click)="eliminar(u)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3" />
+                </svg>
               </button>
             </td>
           </tr>
@@ -57,12 +67,12 @@
           <tr>
             <td colspan="4">
               <div class="empty-state">
-                <span>â™™</span
+                <span class="empty-icon" aria-hidden="true">U</span
                 ><strong>{{
                   cargando() ? 'Cargando usuarios...' : 'No hay usuarios registrados'
                 }}</strong>
                 <p>
-                  {{ cargando() ? '' : 'Los usuarios apareceran aqui cuando esten disponibles.' }}
+                  {{ cargando() ? '' : 'Los usuarios aparecerán aquí cuando estén disponibles.' }}
                 </p>
               </div>
             </td>
@@ -86,7 +96,7 @@
         <label
           >Nombre completo<input name="nombre" [(ngModel)]="formulario.nombre" required /></label
         ><label
-          >Correo electronico<input
+          >Correo electrónico<input
             type="email"
             name="email"
             [(ngModel)]="formulario.email"
@@ -94,7 +104,7 @@
         /></label>
         @if (!seleccionado()) {
           <label
-            >Contrasena<input
+            >Contraseña<input
               type="password"
               name="password"
               [(ngModel)]="formulario.password"

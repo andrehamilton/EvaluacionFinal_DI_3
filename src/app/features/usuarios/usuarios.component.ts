@@ -37,7 +37,7 @@ export class UsuariosComponent {
         this.cargando.set(false);
       },
       error: () => {
-        this.error.set('No se pudo cargar la informacion. Comprueba que la API este activa.');
+        this.error.set('No se pudo cargar la información. Comprueba que la API esté activa.');
         this.cargando.set(false);
       },
     });
