@@ -150,18 +150,34 @@
               <option [ngValue]="+docente.id">{{ docente.nombre }}</option>
             }
           </select></label
-        ><label
-          >Alumnos del aula<select
-            name="alumnos"
-            multiple
-            size="6"
-            [(ngModel)]="alumnosSeleccionados"
-          >
-            @for (alumno of estudiantes(); track alumno.id) {
-              <option [ngValue]="+alumno.id">{{ alumno.nombre }}</option>
-            }</select
-          ><small class="muted">Usa Ctrl (o Cmd en Mac) para seleccionar varios.</small></label
-        >
+        ><div class="student-picker">
+          <label for="buscar-alumno">Alumnos del aula</label>
+          <input
+            id="buscar-alumno"
+            type="search"
+            [ngModel]="busquedaAlumno()"
+            (ngModelChange)="busquedaAlumno.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Buscar por nombre o correo..."
+          />
+          <div class="student-checklist">
+            @for (alumno of estudiantesFiltrados(); track alumno.id) {
+              <label class="student-checklist-item">
+                <input
+                  type="checkbox"
+                  [checked]="alumnoSeleccionadoEnAula(+alumno.id)"
+                  (change)="cambiarSeleccionAlumno(+alumno.id, $any($event.target).checked)"
+                />
+                <span><strong>{{ alumno.nombre }}</strong><small>{{ alumno.email }}</small></span>
+              </label>
+            } @empty {
+              <p class="student-checklist-empty">
+                {{ estudiantes().length ? 'No hay alumnos que coincidan con la búsqueda.' : 'No hay alumnos disponibles.' }}
+              </p>
+            }
+          </div>
+          <small class="muted">{{ alumnosSeleccionados.length }} alumnos seleccionados</small>
+        </div>
         <div class="modal-actions">
           <button type="button" class="button secondary" (click)="modal.set(false)">Cancelar</button
           ><button class="button primary">Guardar aula</button>
@@ -190,12 +206,12 @@
           <thead>
             <tr>
               <th>CURSO</th>
-              <th>PRÁCTICA</th>
-              <th>EVALUACIÓN</th>
-              <th>PROMEDIO</th>
-              @if (bimestreActivo() === 1) {
-                <th>PARTICIPACIÓN</th>
-              }
+              <th>PRÁCTICA 1</th>
+              <th>EVALUACIÓN MENSUAL</th>
+              <th>PRÁCTICA 2</th>
+              <th>EXAMEN BIMESTRAL</th>
+              <th>PARTICIPACIÓN</th>
+              <th>PROMEDIO FINAL</th>
             </tr>
           </thead>
           <tbody>
@@ -204,45 +220,16 @@
                 <td>
                   <strong>{{ fila.curso }}</strong>
                 </td>
-                @for (tipo of tiposNota; track tipo.key) {
-                  <td>
-                    <input
-                      class="grade-input"
-                      type="number"
-                      min="0"
-                      max="20"
-                      step="0.5"
-                      [ngModel]="valor(fila, bimestreActivo(), tipo.key)"
-                      (ngModelChange)="guardarNota(fila, bimestreActivo(), tipo.key, $event)"
-                      [ngModelOptions]="{ standalone: true }"
-                      [readonly]="!puedeEditarNotas()"
-                      [attr.aria-label]="
-                        tipo.label + ', bimestre ' + bimestreActivo() + ', ' + fila.curso
-                      "
-                    />
-                  </td>
-                }
-                <td class="grade-average">{{ promedioBimestre(fila, bimestreActivo()) ?? '?' }}</td>
-                @if (bimestreActivo() === 1) {
-                  <td>
-                    <input
-                      class="grade-input"
-                      type="number"
-                      min="0"
-                      max="20"
-                      step="0.5"
-                      [ngModel]="fila.participacion"
-                      (ngModelChange)="guardarNota(fila, 1, 'participacion', $event)"
-                      [ngModelOptions]="{ standalone: true }"
-                      [readonly]="!puedeEditarNotas()"
-                      [attr.aria-label]="'Participación, ' + fila.curso"
-                    />
-                  </td>
-                }
+                <td><input class="grade-input" type="number" min="0" max="20" step="0.5" [ngModel]="fila.practicas1" (ngModelChange)="guardarNota(fila, 1, 'practicas', $event)" [ngModelOptions]="{ standalone: true }" [readonly]="!puedeEditarNotas()" [attr.aria-label]="'Práctica 1, ' + fila.curso" /></td>
+                <td><input class="grade-input" type="number" min="0" max="20" step="0.5" [ngModel]="fila.bimestre1" (ngModelChange)="guardarNota(fila, 1, 'nota', $event)" [ngModelOptions]="{ standalone: true }" [readonly]="!puedeEditarNotas()" [attr.aria-label]="'Evaluación mensual, ' + fila.curso" /></td>
+                <td><input class="grade-input" type="number" min="0" max="20" step="0.5" [ngModel]="fila.practicas2" (ngModelChange)="guardarNota(fila, 2, 'practicas', $event)" [ngModelOptions]="{ standalone: true }" [readonly]="!puedeEditarNotas()" [attr.aria-label]="'Práctica 2, ' + fila.curso" /></td>
+                <td><input class="grade-input" type="number" min="0" max="20" step="0.5" [ngModel]="fila.bimestre2" (ngModelChange)="guardarNota(fila, 2, 'nota', $event)" [ngModelOptions]="{ standalone: true }" [readonly]="!puedeEditarNotas()" [attr.aria-label]="'Examen bimestral, ' + fila.curso" /></td>
+                <td><input class="grade-input" type="number" min="0" max="20" step="0.5" [ngModel]="fila.participacion" (ngModelChange)="guardarNota(fila, 1, 'participacion', $event)" [ngModelOptions]="{ standalone: true }" [readonly]="!puedeEditarNotas()" [attr.aria-label]="'Participación, ' + fila.curso" /></td>
+                <td class="grade-average">{{ promedioFinal(fila) ?? '—' }}</td>
               </tr>
             } @empty {
               <tr>
-                <td [attr.colspan]="bimestreActivo() === 1 ? 5 : 4">
+                <td colspan="7">
                   <div class="empty-state">No hay cursos activos para registrar notas.</div>
                 </td>
               </tr>

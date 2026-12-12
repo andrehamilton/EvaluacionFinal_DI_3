@@ -4,7 +4,9 @@
     <h1>Cursos</h1>
     <p class="muted">Organiza y administra los cursos de tu institución.</p>
   </div>
-  <button class="button primary" (click)="nuevo()">＋ &nbsp; Nuevo curso</button>
+  @if (esAdmin()) {
+    <button class="button primary" (click)="nuevo()">＋ &nbsp; Nuevo curso</button>
+  }
 </div>
 <section class="panel table-panel">
   <div class="table-toolbar">
@@ -23,7 +25,7 @@
           <th>CURSO</th>
           <th>DOCENTE</th>
           <th>ESTADO</th>
-          <th class="align-right">ACCIONES</th>
+          @if (esAdmin()) { <th class="align-right">ACCIONES</th> }
         </tr>
       </thead>
       <tbody>
@@ -39,7 +41,7 @@
                 curso.estado || 'activo'
               }}</span>
             </td>
-            <td class="align-right">
+            @if (esAdmin()) { <td class="align-right">
               <button class="icon-button" aria-label="Editar" (click)="editar(curso)">✎</button
               ><button
                 class="icon-button danger-text"
@@ -48,11 +50,11 @@
               >
                 ⌫
               </button>
-            </td>
+            </td> }
           </tr>
         } @empty {
           <tr>
-            <td colspan="4">
+            <td [attr.colspan]="esAdmin() ? 4 : 3">
               <div class="empty-state">
                 <span>▤</span
                 ><strong>{{
@@ -86,7 +88,13 @@
             [(ngModel)]="formulario.descripcion"
             rows="3"
           ></textarea></label
-        ><label>Docente<input name="profesor" [(ngModel)]="formulario.profesor" /></label
+        ><label
+          >Docente<select name="profesorId" [(ngModel)]="formulario.profesorId">
+            <option [ngValue]="null">Sin asignar</option>
+            @for (docente of docentes(); track docente.id) {
+              <option [ngValue]="+docente.id">{{ docente.nombre }}</option>
+            }
+          </select></label
         ><label
           >Estado<select name="estado" [(ngModel)]="formulario.estado">
             <option value="activo">Activo</option>

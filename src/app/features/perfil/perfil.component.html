@@ -32,6 +32,7 @@
             minlength="2"
             maxlength="120"
             autocomplete="name"
+            [readonly]="!puedeEditarPerfil()"
         /></label>
         <label
           >Correo institucional<input
@@ -47,6 +48,7 @@
             name="correoPersonal"
             type="email"
             [(ngModel)]="formulario.correoPersonal"
+            [readonly]="!puedeEditarPerfil()"
             maxlength="150"
             pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
             placeholder="tunombre@gmail.com"
@@ -54,21 +56,16 @@
           /><small>Debe ser un correo válido y distinto al institucional.</small></label
         >
         <label
-          >Edad<input
-            name="edad"
-            type="number"
-            [(ngModel)]="formulario.edad"
-            min="5"
-            max="100"
-            step="1"
-            placeholder="Tu edad"
-          /><small>Ingresa una edad entre 5 y 100 años.</small></label
+          >Fecha de nacimiento<div class="birth-date-field">
+            <input name="fechaNacimiento" type="date" [(ngModel)]="formulario.fechaNacimiento" [readonly]="!puedeEditarPerfil() && perfil()?.rol !== 'estudiante'" />
+            <span class="birth-age">{{ edadCalculada() === null ? 'Edad aproximada' : edadCalculada() + ' años' }}</span>
+          </div><small>La edad se calcula automáticamente hasta la fecha actual.</small></label
         >
-        <div class="profile-actions">
+        @if (puedeEditarPerfil() || perfil()?.rol === 'estudiante') { <div class="profile-actions">
           <button class="button primary" [disabled]="guardando()">
-            {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+            {{ guardando() ? 'Guardando…' : (puedeEditarPerfil() ? 'Guardar cambios' : 'Guardar fecha de nacimiento') }}
           </button>
-        </div>
+        </div> }
       </form>
     </section>
     <section class="panel profile-panel school-profile">

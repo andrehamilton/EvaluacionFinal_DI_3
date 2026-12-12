@@ -1,4 +1,4 @@
-<div class="page-heading">
+﻿<div class="page-heading">
   <div>
     <p class="eyebrow">RESUMEN GENERAL</p>
     <h1>Panel de control</h1>
@@ -73,9 +73,10 @@
     ><span class="quick-icon">▤</span
     ><span><strong>Gestionar cursos</strong><small>Crear, editar y organizar</small></span
     ><b>→</b></a
-  ><a routerLink="/usuarios"
+  >@if (esAdmin()) {
+    <a routerLink="/usuarios"
     ><span class="quick-icon blue">♙</span
     ><span><strong>Gestionar usuarios</strong><small>Administrar la comunidad</small></span
-    ><b>→</b></a
-  >
+    ><b>→</b></a>
+  }
 </section>

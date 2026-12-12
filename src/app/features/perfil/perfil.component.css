@@ -54,6 +54,18 @@
   background: #f7f6fa;
   color: #89859a;
 }
+.birth-date-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.birth-age {
+  color: #7058d8;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .profile-form small {
   font-size: 9px;
   color: #9995a8;

@@ -26,6 +26,7 @@ export class AulasComponent {
   readonly seleccionado = signal<Aula | null>(null);
   readonly docentes = signal<Usuario[]>([]);
   readonly estudiantes = signal<Usuario[]>([]);
+  readonly busquedaAlumno = signal('');
   readonly alumnoSeleccionado = signal<{ id: number; nombre: string } | null>(null);
   readonly bimestreActivo = signal<1 | 2 | 3 | 4>(1);
   readonly bimestres = [1, 2, 3, 4] as const;
@@ -58,12 +59,29 @@ export class AulasComponent {
     return this.auth.tieneRol(['admin']);
   }
   puedeEditarNotas(): boolean {
-    return this.auth.tieneRol(['admin']);
+    return this.auth.tieneRol(['admin', 'profesor']);
   }
   puedeVerNotas(alumnoId: number): boolean {
     return (
       this.auth.tieneRol(['admin', 'profesor']) || Number(this.auth.usuario()?.id) === alumnoId
     );
+  }
+
+  estudiantesFiltrados(): Usuario[] {
+    const busqueda = this.busquedaAlumno().trim().toLocaleLowerCase();
+    return this.estudiantes().filter((alumno) =>
+      `${alumno.nombre} ${alumno.email}`.toLocaleLowerCase().includes(busqueda),
+    );
+  }
+
+  alumnoSeleccionadoEnAula(alumnoId: number): boolean {
+    return this.alumnosSeleccionados.includes(alumnoId);
+  }
+
+  cambiarSeleccionAlumno(alumnoId: number, seleccionado: boolean): void {
+    this.alumnosSeleccionados = seleccionado
+      ? [...new Set([...this.alumnosSeleccionados, alumnoId])]
+      : this.alumnosSeleccionados.filter((id) => id !== alumnoId);
   }
 
   cargar(): void {
@@ -93,13 +111,23 @@ export class AulasComponent {
     this.seleccionado.set(null);
     this.formulario = { nombre: '', nivel: '', tutorId: null };
     this.alumnosSeleccionados = [];
+    this.busquedaAlumno.set('');
     this.modal.set(true);
   }
   editar(aula: Aula): void {
     this.seleccionado.set(aula);
-    this.formulario = { nombre: aula.nombre, nivel: aula.nivel, tutorId: aula.tutorId ?? null };
+    this.formulario = {
+      nombre: aula.nombre,
+      nivel: aula.nivel,
+      tutorId: aula.tutorId == null ? null : Number(aula.tutorId),
+    };
+    this.busquedaAlumno.set('');
     this.api.obtenerPorId(aula.id).subscribe({
       next: (detalle) => {
+        const detalleNormalizado = detalle as AulaDetalle & { tutor_id?: number | string | null };
+        const tutorId = detalleNormalizado.tutorId ?? detalleNormalizado.tutor_id ?? aula.tutorId ?? null;
+        this.seleccionado.set({ ...aula, tutorId, tutor: detalle.tutor ?? aula.tutor });
+        this.formulario = { nombre: detalle.nombre, nivel: detalle.nivel, tutorId: tutorId === null ? null : Number(tutorId) };
         this.alumnosSeleccionados = detalle.alumnos.map((a) => a.id);
         this.modal.set(true);
       },
@@ -170,6 +198,18 @@ export class AulasComponent {
       ? (valores.reduce((total, valor) => total + Number(valor), 0) / valores.length).toFixed(2)
       : null;
   }
+  promedioFinal(fila: NotasAlumno): string | null {
+    const valores = [
+      fila.practicas1,
+      fila.bimestre1,
+      fila.practicas2,
+      fila.bimestre2,
+      fila.participacion,
+    ].filter((valor): valor is number => valor !== null && valor !== undefined);
+    return valores.length
+      ? (valores.reduce((total, valor) => total + Number(valor), 0) / valores.length).toFixed(2)
+      : null;
+  }
   guardarNota(
     fila: NotasAlumno,
     bimestre: number,
@@ -201,23 +241,17 @@ export class AulasComponent {
     const cambios = this.notas().flatMap((fila) => {
       const original = originalesPorCurso.get(fila.cursoId);
       if (!original) return [];
-      const solicitudes = this.tiposNota.flatMap((tipo) => {
-        const campo = tipo.key === 'nota' ? `bimestre${bimestre}` : `${tipo.key}${bimestre}`;
-        const valor = this.valor(fila, bimestre, tipo.key);
-        if (valor === original[campo as keyof NotasAlumno]) return [];
-        return [this.api.guardarNota(aula.id, alumno.id, fila.cursoId, bimestre, tipo.key, valor)];
+      const solicitudes = ([1, 2] as const).flatMap((periodo) => {
+        const campos: ComponenteNota[] = ['practicas', 'nota'];
+        return campos.flatMap((componente) => {
+          const campo = componente === 'nota' ? `bimestre${periodo}` : `practicas${periodo}`;
+          const valor = this.valor(fila, periodo, componente);
+          if (valor === original[campo as keyof NotasAlumno]) return [];
+          return [this.api.guardarNota(aula.id, alumno.id, fila.cursoId, periodo, componente, valor)];
+        });
       });
-      if (bimestre === 1 && fila.participacion !== original.participacion) {
-        solicitudes.push(
-          this.api.guardarNota(
-            aula.id,
-            alumno.id,
-            fila.cursoId,
-            1,
-            'participacion',
-            fila.participacion,
-          ),
-        );
+      if (fila.participacion !== original.participacion) {
+        solicitudes.push(this.api.guardarNota(aula.id, alumno.id, fila.cursoId, 1, 'participacion', fila.participacion));
       }
       return solicitudes;
     });

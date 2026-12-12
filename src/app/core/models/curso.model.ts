@@ -2,7 +2,7 @@ export interface Curso {
   id: number | string;
   nombre: string;
   descripcion: string;
-  profesorId?: number | string;
+  profesorId?: number | string | null;
   profesor?: string;
   estado?: 'activo' | 'inactivo';
 }

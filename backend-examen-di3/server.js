@@ -33,6 +33,8 @@ async function ensureSchoolTables() {
   if (!personalEmailColumn.length) await pool.query('ALTER TABLE usuarios ADD COLUMN correo_personal VARCHAR(150) NULL AFTER email');
   const [ageColumn] = await pool.execute("SHOW COLUMNS FROM usuarios LIKE 'edad'");
   if (!ageColumn.length) await pool.query('ALTER TABLE usuarios ADD COLUMN edad TINYINT UNSIGNED NULL AFTER correo_personal');
+  const [birthDateColumn] = await pool.execute("SHOW COLUMNS FROM usuarios LIKE 'fecha_nacimiento'");
+  if (!birthDateColumn.length) await pool.query('ALTER TABLE usuarios ADD COLUMN fecha_nacimiento DATE NULL AFTER edad');
   await pool.query(`CREATE TABLE IF NOT EXISTS aulas (
     id INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(80) NOT NULL,
@@ -166,7 +168,7 @@ app.post('/api/auth/register', asyncRoute(async (req, res) => {
 }));
 
 async function perfilView(userId) {
-  const [[usuario]] = await pool.execute('SELECT id, nombre, email, correo_personal, edad, rol FROM usuarios WHERE id = ? AND activo = 1', [userId]);
+  const [[usuario]] = await pool.execute('SELECT id, nombre, email, correo_personal, edad, fecha_nacimiento, rol FROM usuarios WHERE id = ? AND activo = 1', [userId]);
   if (!usuario) return null;
   let aulas = [];
   if (usuario.rol === 'estudiante') {
@@ -181,7 +183,7 @@ async function perfilView(userId) {
       WHERE a.tutor_id = ? ORDER BY a.nombre`, [userId]);
     aulas = rows;
   }
-  return { id: usuario.id, nombre: usuario.nombre, email: usuario.email, correoPersonal: usuario.correo_personal, edad: usuario.edad, rol: usuario.rol, aulas };
+  return { id: usuario.id, nombre: usuario.nombre, email: usuario.email, correoPersonal: usuario.correo_personal, edad: usuario.edad, fechaNacimiento: usuario.fecha_nacimiento ? new Date(usuario.fecha_nacimiento).toISOString().slice(0, 10) : null, rol: usuario.rol, aulas };
 }
 
 app.get('/api/perfil', requireJwt, asyncRoute(async (req, res) => {
@@ -191,6 +193,8 @@ app.get('/api/perfil', requireJwt, asyncRoute(async (req, res) => {
 }));
 
 app.put('/api/perfil', requireJwt, asyncRoute(async (req, res) => {
+  if (req.auth.rol !== 'admin' && req.auth.rol !== 'estudiante') return res.status(403).json({ error: 'No tienes permiso para actualizar el perfil.' });
+  if (req.auth.rol === 'estudiante' && Object.keys(req.body || {}).some((key) => key !== 'fechaNacimiento')) return res.status(403).json({ error: 'Los estudiantes solo pueden actualizar su fecha de nacimiento.' });
   const updates = [];
   const values = [];
   if (req.body?.nombre !== undefined) {
@@ -214,6 +218,11 @@ app.put('/api/perfil', requireJwt, asyncRoute(async (req, res) => {
     if (edad !== null && (!Number.isInteger(edad) || edad < 5 || edad > 100)) return res.status(400).json({ error: 'La edad debe ser un número entre 5 y 100.' });
     updates.push('edad = ?'); values.push(edad);
   }
+  if (req.body?.fechaNacimiento !== undefined) {
+    const fecha = req.body.fechaNacimiento === null || req.body.fechaNacimiento === '' ? null : new Date(`${req.body.fechaNacimiento}T00:00:00Z`);
+    if (fecha && (Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0, 10) !== req.body.fechaNacimiento || fecha > new Date() || fecha < new Date('1900-01-01T00:00:00Z'))) return res.status(400).json({ error: 'Ingresa una fecha de nacimiento válida.' });
+    updates.push('fecha_nacimiento = ?'); values.push(fecha ? fecha.toISOString().slice(0, 10) : null);
+  }
   if (!updates.length) return res.status(400).json({ error: 'No se enviaron datos para actualizar.' });
   values.push(req.auth.id);
   const [result] = await pool.execute(`UPDATE usuarios SET ${updates.join(', ')} WHERE id = ?`, values);
@@ -223,6 +232,7 @@ app.put('/api/perfil', requireJwt, asyncRoute(async (req, res) => {
 
 const usuarios = express.Router();
 usuarios.use(requireJwt);
+usuarios.use(requireRoles('admin'));
 usuarios.get('/', asyncRoute(async (_req, res) => {
   const [rows] = await pool.execute('SELECT id, nombre, email, rol, activo FROM usuarios ORDER BY id');
   res.json(rows.map(userView));
@@ -350,6 +360,7 @@ const courseSelect = `SELECT c.id, c.nombre, c.descripcion, c.profesor_id, c.est
   u.nombre AS profesor_nombre FROM cursos c LEFT JOIN usuarios u ON c.profesor_id = u.id`;
 const cursos = express.Router();
 cursos.use(requireJwt);
+cursos.use(requireRoles('admin'));
 cursos.get('/', asyncRoute(async (_req, res) => {
   const [rows] = await pool.execute(`${courseSelect} ORDER BY c.id`);
   res.json(rows.map(courseView));
@@ -396,7 +407,7 @@ const aulas = express.Router();
 aulas.use(requireJwt);
 aulas.get('/', asyncRoute(async (req, res) => {
   const esEstudiante = req.auth.rol === 'estudiante';
-  const [rows] = await pool.execute(`SELECT a.id, a.nombre, a.nivel, a.tutor_id,
+  const [rows] = await pool.execute(`SELECT a.id, a.nombre, a.nivel, a.tutor_id AS tutorId,
     u.nombre AS tutor, COUNT(aa.alumno_id) AS cantidadAlumnos
     FROM aulas a LEFT JOIN usuarios u ON u.id = a.tutor_id
     LEFT JOIN aula_alumnos aa ON aa.aula_id = a.id
@@ -421,7 +432,7 @@ aulas.get('/:id', asyncRoute(async (req, res) => {
     const [[pertenece]] = await pool.execute('SELECT 1 FROM aula_alumnos WHERE aula_id = ? AND alumno_id = ?', [req.params.id, req.auth.id]);
     if (!pertenece) return res.status(404).json({ error: 'No tienes acceso a esta aula.' });
   }
-  const [[aula]] = await pool.execute(`SELECT a.id, a.nombre, a.nivel, a.tutor_id, u.nombre AS tutor
+  const [[aula]] = await pool.execute(`SELECT a.id, a.nombre, a.nivel, a.tutor_id AS tutorId, u.nombre AS tutor
     FROM aulas a LEFT JOIN usuarios u ON u.id = a.tutor_id WHERE a.id = ?`, [req.params.id]);
   if (!aula) return res.status(404).json({ error: 'Aula no encontrada.' });
   const [alumnos] = await pool.execute(`SELECT u.id, u.nombre, u.email FROM aula_alumnos aa
@@ -482,7 +493,7 @@ aulas.get('/:id/alumnos/:alumnoId/notas', asyncRoute(async (req, res) => {
     WHERE c.estado = 'activo' GROUP BY c.id, c.nombre ORDER BY c.nombre`, [req.params.alumnoId]);
   res.json(rows);
 }));
-aulas.put('/:id/alumnos/:alumnoId/notas', requireRoles('admin'), asyncRoute(async (req, res) => {
+aulas.put('/:id/alumnos/:alumnoId/notas', requireRoles('admin', 'profesor'), asyncRoute(async (req, res) => {
   const { cursoId, bimestre, nota, practicas, participacion } = req.body || {};
   if (!cursoId || ![1, 2, 3, 4].includes(Number(bimestre))) return res.status(400).json({ error: 'cursoId y bimestre entre 1 y 4 son obligatorios.' });
   if (participacion !== undefined && Number(bimestre) !== 1) return res.status(400).json({ error: 'La única nota de participación se registra junto al primer bimestre.' });
@@ -493,6 +504,10 @@ aulas.put('/:id/alumnos/:alumnoId/notas', requireRoles('admin'), asyncRoute(asyn
   }
   const [[membership]] = await pool.execute('SELECT 1 FROM aula_alumnos WHERE aula_id = ? AND alumno_id = ?', [req.params.id, req.params.alumnoId]);
   if (!membership) return res.status(404).json({ error: 'El alumno no pertenece a esta aula.' });
+  if (req.auth.rol === 'profesor') {
+    const [[esTutor]] = await pool.execute('SELECT 1 FROM aulas WHERE id = ? AND tutor_id = ?', [req.params.id, req.auth.id]);
+    if (!esTutor) return res.status(403).json({ error: 'Solo puedes editar notas de tu aula.' });
+  }
   await pool.execute(`INSERT INTO notas_bimestrales (alumno_id, curso_id, bimestre, nota, practicas, participacion)
     VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE
     nota = COALESCE(VALUES(nota), nota), practicas = COALESCE(VALUES(practicas), practicas),

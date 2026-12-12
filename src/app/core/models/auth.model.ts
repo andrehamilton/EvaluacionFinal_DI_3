@@ -24,4 +24,5 @@ export interface UsuarioToken {
   exp?: number;
   correoPersonal?: string | null;
   edad?: number | null;
+  fechaNacimiento?: string | null;
 }

@@ -2,7 +2,7 @@ export interface Aula {
   id: number;
   nombre: string;
   nivel: string;
-  tutorId?: number | null;
+  tutorId?: number | string | null;
   tutor?: string | null;
   cantidadAlumnos?: number;
 }

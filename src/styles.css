@@ -1067,6 +1067,28 @@ body {
   overflow-y: auto;
   padding-right: 4px;
 }
+.modal-card:not(.grades-modal) .panel-head {
+  gap: 20px;
+}
+.modal-card:not(.grades-modal) .panel-head > div {
+  min-width: 0;
+}
+.modal-card:not(.grades-modal) .panel-head .icon-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 58px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.modal-card:not(.grades-modal) form {
+  gap: 12px;
+  margin-top: 24px;
+  padding-right: 0;
+}
+.modal-card:not(.grades-modal) .modal-actions {
+  margin-top: 6px;
+  padding-top: 4px;
+}
 .grades-modal .panel-head {
   flex: none;
 }
